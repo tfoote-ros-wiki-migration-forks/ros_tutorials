@@ -341,35 +341,16 @@ for messages and services is created.
 
 
 
-```
-{{#!wiki buildsystem rosbuild
-We also use a Makefile for a bit of convenience.
-{{{roscreate-pkg
-```
-
- automatically created a Makefile, so you
-don't have to edit it.
-
-Now run make: 
-
-```
-$ make
-```
-
- }}}}}
 
 
 
-```
-{#!wiki buildsystem catkin
 Go to your catkin workspace and run `catkin_make`:
 
-{{{
+```
 $ cd ~/catkin_ws
 $ catkin_make
 ```
 
- }}}}
 
 ### Running the nodes
 
@@ -514,15 +495,7 @@ receive two ints and return the sum.
 
 
 
-```wiki
-Change directory into the beginner_tutorials package, you created in the earlier tutorial, [[ROS/Tutorials/CreatingPackage|creating a package]]:
-```
-
- 
-
-```wiki
-Change directory into the beginner_tutorials package, you created in the earlier tutorial, [[ROS/Tutorials/CreatingPackage?buildsystem=catkin|creating a package]]:
-```
+Change directory into the beginner_tutorials package, you created in the earlier tutorial, creating a package:
 
 
 
@@ -545,35 +518,8 @@ beginner_tutorials package and paste the following inside it:
 
 
 
-```
-{#!wiki buildsystem rosbuild
-{{{
-#!python block=service
-#!/usr/bin/env python
-import roslib; roslib.load_manifest('beginner_tutorials')
-from beginner_tutorials.srv import *
-import rospy
 
-def handle_add_two_ints(req):
-    print "Returning [%s + %s = %s]"%(req.a, req.b, (req.a + req.b))
-    return AddTwoIntsResponse(req.a + req.b)
-
-def add_two_ints_server():
-    rospy.init_node('add_two_ints_server')
-    s = rospy.Service('add_two_ints', AddTwoInts, handle_add_two_ints)
-    print "Ready to add two ints."
-    rospy.spin()
-
-if __name__ == "__main__":
-    add_two_ints_server()
-```
-
- }}}} 
-
-```
-{#!wiki buildsystem catkin
-{{{
-#!python block=service
+```python
 #!/usr/bin/env python
 
 from __future__ import print_function
@@ -595,7 +541,8 @@ if __name__ == "__main__":
     add_two_ints_server()
 ```
 
- }}}} Don't
+
+Don't
 forget to make the node executable:
 
 . 
@@ -643,10 +590,7 @@ beginner_tutorials package and paste the following inside it:
 
 
 
-```
-{#!wiki buildsystem catkin
-{{{
-#!python block=client
+```python
 #!/usr/bin/env python
 
 from __future__ import print_function
@@ -678,7 +622,8 @@ if __name__ == "__main__":
     print("%s + %s = %s"%(x, y, add_two_ints_client(x, y)))
 ```
 
- }}}} Don't forget to make the node executable:
+
+Don't forget to make the node executable:
 
 
 
@@ -730,35 +675,16 @@ is created.
 
 
 
-```
-{#!wiki buildsystem rosbuild
-We also use a Makefile for a bit of convenience.
-{{{roscreate-pkg
-```
 
- automatically created a Makefile, so you
-don't have to edit it.
-
-Now run make: 
-
-```
-$ make
-```
-
- }}}} 
-
-```
-{#!wiki buildsystem catkin
 Go to your catkin workspace and run `catkin_make`.
 
-{{{
+```
 # In your catkin workspace
 $ cd ~/catkin_ws
 $ catkin_make
 ```
 
 
-}}}}
 
 ### Try it out!
 
@@ -1139,77 +1065,15 @@ prior to checkin.
 
 
 
-```
-{{#!wiki buildsystem rosbuild
-
-<<TableOfContents(4)>>
-
-These build files are not difficult to write. In fact, we have an automated tool that will create a all the necessary build files for you:
-
-{{{
-$ roscreate-pkg my_pkg rospy
-```
 
 
 
-This will create `my_pkg` and add in a dependency on
-[rospy](https://index.ros.org/p/rospy) so that you can use in it your
-code.
 
-If you want to write the necessary build files by hand, here's what you
-need:
-
-### Makefile
-
-Your `Makefile` only needs to be one line:
-
-`mypackage/Makefile` 
-
-```
-include $(shell rospack find mk)/cmake.mk
-```
-
-
-
-This loads up our cmake definitions, which ensure our builds are
-cross-platform.
-
-### CMakeLists.txt
-
-You also need to provide the [CMakeLists](CMakeLists.txt) file, which is
-also fairly simple. Here is an example for a [Package](Packages) that
-has [Messages](Messages), [Services](Services), and tests:
-
-`mypackage/CMakeLists.txt` 
-
-```
-cmake_minimum_required(VERSION 2.4.6)
-include($ENV{ROS_ROOT}/core/rosbuild/rosbuild.cmake)
-rosbuild_init()
-rosbuild_genmsg()
-rosbuild_gensrv()
-rosbuild_add_rostest(test/talker-listener-test.launch)
-```
-
-
-
-Feel free to omit the
-`rosbuild_genmsg/rosbuild_gensrv/rosbuild_add_rostest` lines as
-appropriate.
-
-}}}}}
-
-
-
-```
-{{#!wiki buildsystem catkin
-
-<<TableOfContents(4)>>
 
 With catkin, you only need a CMakefile, which will generate a Makefile in your buildfolder.
 
 Your package.xml should contain the lines:
-{{{
+```
   <buildtool_depend>catkin</buildtool_depend>
 ```
 
@@ -1469,7 +1333,6 @@ Hello my friend!
 
 
 
-}}}}}
 
 Also refer to
 [ROS/Tutorials/CreatingMsgAndSrv](ROS/Tutorials/CreatingMsgAndSrv) for
@@ -1503,107 +1366,12 @@ on the same computer. That means there may be two different modules
 
 
 
-```
-{#!wiki buildsystem rosbuild
 
-The module "roslib" allows this situation, it will search for a ROS package in your current ROS_PACKAGE_PATH, and make sure that the python modules can be imported.
-
-You have already written a [[Manifest|manifest.xml]] file that declares your dependencies, so ROS will use this same manifest file to help you set your PYTHONPATH (we try to use the DRY -- Don't Repeat Yourself -- principle as much as possible).
-
-
-This is all you need to do:
-
- 1. Make sure that your dependencies are properly listed in your [[Manifest]]
- 2. Add the following line to the top of your Python code: {{{
-import roslib; roslib.load_manifest('your_package_name')
-import foo
-```
-
- So if you declared the package of module foo in
-your manifest.xml, the line `import foo` will work after the
-roslib.load_manifest call.
-
-NOTE: This line doesn't need to go at the top of every Python file;
-they just need to go at the top of any file that is a '__main__'
-entry point.
-
-[roslib](https://index.ros.org/p/roslib) will load up your manifest file
-and set `sys.path` to point to the appropriate directory in every
-package you depend on. These two lines work because
-[roslib](https://index.ros.org/p/roslib) is required to be on the
-PYTHONPATH of every ROS user.
-
-### Example
-
-For this example we create a new package and try to reuse the message
-Num that we defined in our `beginner_tutorials` package:
-
-For rosbuild we create a new package in our sandbox:
-
-
-```
-$ roscd
-$ cd sandbox
-$ roscreate-pkg listener_extend rospy beginner_tutorials
-```
-
-
-
-This should already put the dependency to beginner_tutorials in our
-manifest.xml file: 
-
-```
-$ cat listener_extend/manifest.xml
-...
-  <depend package="rospy"/>
-  <depend package="beginner_tutorials"/>
-...
-```
-
-
-
-Next we create a node using the message defined in beginner_tutorials.
-Create a diretory nodes first: 
-
-```
-$ cd listener_extend
-$ mkdir nodes
-```
-
-
-
-In the nodes directory, create a file listener_extend.py with these
-contents: 
-
-```python
-#!/usr/bin/env python
-import roslib; roslib.load_manifest('listener_extend')
-import beginner_tutorials.msg
-num = beginner_tutorials.msg.Num()
-print(num)
-```
-
-
-
-Make this file executable and run it: 
-
-```
-$ chmod u+x nodes/listener_extend.py
-$ nodes/listener_extend.py
-num: 0
-```
-
- As you
-can see, the Num module of beginner tutorials was successfully found
-even though it is not on your PYTHONPATH. }}}} 
-
-```
-{#!wiki buildsystem catkin
-In ROS versions earlier than ROS Groovy, a library called [[roslib]] achieved this for us.
+In ROS versions earlier than ROS Groovy, a library called roslib achieved this for us.
 
 With catkin, python imports are done without roslib:
 
-{{{
+```
 import foo
 ```
 
@@ -1672,7 +1440,6 @@ $ source ~/catkin_ws/devel/setup.bash
 nodes/listener_extend.py
 
 As you can see, the Num module of beginner_tutorials was successfully.
-}}}}
 
 ------------------------------------------------------------------------
 
@@ -1705,8 +1472,6 @@ needs to depend on rospy_tutorials as we will be using one of its
 
 
 ```
-{#!wiki buildsystem catkin
-{{{
 catkin_create_pkg numpy_tutorial rospy rospy_tutorials
 ```
 
@@ -1721,25 +1486,7 @@ line:
   <run_depend>python-numpy</run_depend>
 ```
 
- }}}} 
 
-```
-{#!wiki buildsystem rosbuild
-{{{
-roscreate-pkg numpy_tutorial rospy rospy_tutorials
-```
-
-
-
-As we are using numpy, we also need to make sure that our package
-declares this, so lets edit the [manifest.xml](Manifest) file to add the
-following [rosdep](rosdep) line: 
-
-```
-<rosdep name="python-numpy" />
-```
-
- }}}}
 
 ### Step 2: Create a Listener
 
